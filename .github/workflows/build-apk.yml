@@ -16,15 +16,13 @@ steps:
     with:
       distribution: 'temurin'
       java-version: '17'
-  - name: Configurar Android SDK
-    uses: android-actions/setup-android@v3
-  - name: Configurar Gradle 8.5
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.5'
-  - name: Compilar APK Debug
+  - name: Instalar Gradle 8.5 e Compilar APK Debug
     working-directory: android_app
-    run: gradle assembleDebug --no-daemon
+    run: |
+      curl -fsSL https://services.gradle.org/distributions/gradle-8.5-bin.zip -o /tmp/gradle-8.5.zip
+      unzip -q /tmp/gradle-8.5.zip -d /tmp
+      export PATH="/tmp/gradle-8.5/bin:$PATH"
+      gradle assembleDebug --no-daemon
   - name: Publicar APK como Artefacto
     uses: actions/upload-artifact@v4
     with:

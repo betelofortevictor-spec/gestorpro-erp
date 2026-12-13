@@ -1,5 +1,5 @@
 name: Compilar APK GestorPro ERP
-on:
+"on":
   push:
     branches: [ main ]
   workflow_dispatch:
@@ -13,10 +13,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Instalar Gradle e Compilar APK
+      - name: Compilar APK
         working-directory: android_app
         run: curl -fsSL https://services.gradle.org/distributions/gradle-8.5-bin.zip -o /tmp/g.zip && unzip -q /tmp/g.zip -d /tmp && /tmp/gradle-8.5/bin/gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: GestorPro-ERP-APK
-          path: android_app/app/build/outputs/apk/debug/app-debug.apk
+          name: GestorPro-ERP-APK
+         path: android_app/app/build/outputs/apk/debug/app-debug.apk

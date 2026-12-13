@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8" />
@@ -2398,25 +2398,74 @@
     📲 Instalar Aplicativo
   </button>
   <script>
-    let deferredPwaPrompt;
+        let deferredPwaPrompt = null;
+
     const btnInstall = document.getElementById('btnInstallPwa');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPwaPrompt = e;
-      if (btnInstall) btnInstall.style.display = 'block';
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.navigator.standalone === true;
+    }
+
+    function atualizarBotao() {
+      if (!btnInstall) return;
+
+      if (isStandalone()) {
+        btnInstall.style.display = 'none';
+        return;
+      }
+
+      btnInstall.style.display = 'block';
+      btnInstall.textContent = deferredPwaPrompt
+        ? '📲 Instalar GestorPro'
+        : '📲 Como instalar';
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPwaPrompt = event;
+      atualizarBotao();
     });
+
     if (btnInstall) {
       btnInstall.addEventListener('click', async () => {
-        if (!deferredPwaPrompt) return;
-        deferredPwaPrompt.prompt();
-        const { outcome } = await deferredPwaPrompt.userChoice;
-        if (outcome === 'accepted') btnInstall.style.display = 'none';
-        deferredPwaPrompt = null;
+        if (isStandalone()) {
+          btnInstall.style.display = 'none';
+          return;
+        }
+
+        if (deferredPwaPrompt) {
+          deferredPwaPrompt.prompt();
+
+          const result = await deferredPwaPrompt.userChoice;
+
+          deferredPwaPrompt = null;
+
+          if (result.outcome === 'accepted') {
+            btnInstall.style.display = 'none';
+            return;
+          }
+
+          atualizarBotao();
+          return;
+        }
+
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+        if (isIOS) {
+          alert('Para instalar o GestorPro no iPhone:\n\n1. Abra esta página no Safari.\n2. Toque em Partilhar.\n3. Escolha Adicionar ao ecrã principal.\n4. Confirme em Adicionar.');
+        } else {
+          alert('Para instalar o GestorPro:\n\n1. Abra esta página no Chrome ou Edge.\n2. Abra o menu do navegador.\n3. Escolha Instalar aplicação ou Adicionar ao ecrã inicial.\n4. Confirme a instalação.');
+        }
       });
     }
+
     window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
       if (btnInstall) btnInstall.style.display = 'none';
     });
+
+    atualizarBotao();
   </script>
 </body>
 </html>

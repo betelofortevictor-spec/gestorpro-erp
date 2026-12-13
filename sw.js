@@ -1,15 +1,18 @@
-const CACHE_NAME = 'gestorpro-erp-offline-v3';
+const CACHE_NAME = 'gestorpro-erp-offline-v4';
 const CORE_ASSETS = [
   './',
-  './index.html'
+  './index.html',
+  'https://unpkg.com/react@18/umd/react.production.min.js',
+  'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
+  'https://unpkg.com/@babel/standalone/babel.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
-      for (const optional of ['./manifest.json', './icon-192.png', './icon-512.png']) {
-        try { await cache.add(optional); } catch (e) {}
+      for (const url of CORE_ASSETS) {
+        try { await cache.add(url); } catch (e) {}
       }
     })
   );
@@ -45,7 +48,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

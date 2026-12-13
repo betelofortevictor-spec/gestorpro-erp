@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'gestorpro-pwa-v7';
+﻿const CACHE_NAME = 'gestorpro-pwa-v1797128273';
 const ASSETS = ['./', './index.html', './config_supabase.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,3 +19,4 @@ event.respondWith(
 caches.match(event.request).then((cached) => cached || fetch(event.request))
 );
 });
+

@@ -2394,7 +2394,32 @@
       });
     }
   </script>
+  <button id="btnInstallPwa" style="display:none;position:fixed;bottom:18px;right:18px;z-index:9999;background:#10b981;color:#fff;font-weight:700;padding:12px 18px;border-radius:14px;border:none;box-shadow:0 10px 25px rgba(0,0,0,0.35);cursor:pointer;font-size:14px;">
+    📲 Instalar Aplicativo
+  </button>
+  <script>
+    let deferredPwaPrompt;
+    const btnInstall = document.getElementById('btnInstallPwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      if (btnInstall) btnInstall.style.display = 'block';
+    });
+    if (btnInstall) {
+      btnInstall.addEventListener('click', async () => {
+        if (!deferredPwaPrompt) return;
+        deferredPwaPrompt.prompt();
+        const { outcome } = await deferredPwaPrompt.userChoice;
+        if (outcome === 'accepted') btnInstall.style.display = 'none';
+        deferredPwaPrompt = null;
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      if (btnInstall) btnInstall.style.display = 'none';
+    });
+  </script>
 </body>
 </html>
+
 
 
